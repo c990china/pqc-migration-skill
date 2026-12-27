@@ -4,6 +4,7 @@
 - **Scanner & TLS reporting (`scan_repo.py`, `check_tls.py`, `SKILL.md`, `references/report-template.md`)**:
   - Add additive best-effort `config_source` (`config` | `hardcoded` | `unknown`) field to findings and markdown output (updates `tests/golden/{full.txt,report.json}`); dependency manifests (`MANIFESTS` / `crypto-libs`) stay `unknown`.
   - Note on `PQ_KEY_EXCHANGE_OK` verdicts that a live probe proves server capability with the probing client only, and add observed negotiated TLS groups guidance (`$ssl_curve` / server logs) and `Change Type` column in `report-template.md`.
+- **SARIF output (`scan_repo.py`)**: declare the `tls-groups-pq` rule in `runs[0].tool.driver.rules` and include `driver.version` (`SKILL_VERSION`), so every emitted `ruleId` is declared.
 
 ## v1.0.1 (2026-12-29)
 - **PyPI packaging (`pyproject.toml`, `pqc_migration_cli/`, `.github/workflows/publish-pypi.yml`)**:

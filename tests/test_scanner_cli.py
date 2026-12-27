@@ -642,6 +642,25 @@ class TestScannerCLI(unittest.TestCase):
             self.assertEqual(data["files_scanned"], 1)
             self.assertEqual({f["file"] for f in data["findings"]}, {"keys.py"})
 
+    def test_sarif_driver_declares_every_result_rule(self):
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "nginx.conf"), "w", encoding="utf-8") as fh:
+                fh.write(
+                    "server {\n    ssl_ecdh_curve X25519MLKEM768:X25519;\n}\n"
+                    "server {\n    ssl_ecdh_curve prime256v1;\n}\n"
+                )
+
+            r = self._run(d, "--sarif")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            sarif = json.loads(r.stdout)
+            driver = sarif["runs"][0]["tool"]["driver"]
+            declared = {rule["id"] for rule in driver["rules"]}
+            result_ids = [res["ruleId"] for res in sarif["runs"][0]["results"]]
+            self.assertIn("tls-groups-pq", result_ids)
+            self.assertTrue(set(result_ids).issubset(declared))
+            self.assertIsInstance(driver.get("version"), str)
+            self.assertNotEqual(driver.get("version"), "")
+
     def test_sniffler_test_map_classified_as_tests(self):
         import scan_repo
         self.assertEqual(scan_repo.classify_path(".sniffler/test-map.json"), "tests")

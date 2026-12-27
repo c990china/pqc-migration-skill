@@ -1226,12 +1226,23 @@ def render_markdown(findings, files_scanned, max_per_rule, pqcignore_hits=None, 
 
 
 SARIF_LEVELS = {"HIGH": "error", "MEDIUM": "warning", "LOW": "note", "INFO": "note"}
+SARIF_EXTRA_RULES = [
+    ("tls-groups-pq", "key-exchange", "INFO", "Post-quantum hybrid group configured: good."),
+]
 
 
 def render_sarif(findings):
     """Render findings as a SARIF 2.1.0 document."""
     rules_meta = []
     for rid, cat, sev, _, note, _ in RULES:
+        rules_meta.append({
+            "id": rid,
+            "name": rid,
+            "shortDescription": {"text": f"[{cat}] {rid}"},
+            "fullDescription": {"text": note},
+            "defaultConfiguration": {"level": SARIF_LEVELS.get(sev, "note")},
+        })
+    for rid, cat, sev, note in SARIF_EXTRA_RULES:
         rules_meta.append({
             "id": rid,
             "name": rid,
@@ -1263,6 +1274,7 @@ def render_sarif(findings):
             "tool": {
                 "driver": {
                     "name": "pqc-migration-scan",
+                    "version": SKILL_VERSION,
                     "informationUri": "https://github.com/sujalmallick/pqc-migration-skill",
                     "rules": rules_meta,
                 },
